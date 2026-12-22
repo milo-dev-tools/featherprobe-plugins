@@ -14,7 +14,10 @@
 | 高级权限，如汇总受保护日志、管理容器 | [提交专项审核提案](https://github.com/milo-dev-tools/featherprobe-plugins/issues/new?template=capability-review.yml)，说明具体操作、数据范围与风险 |
 | 高消耗，如 CPU 跑分、磁盘写入测试、大流量测速 | 即使无需提权，也请[先提案](https://github.com/milo-dev-tools/featherprobe-plugins/issues/new?template=capability-review.yml)说明单次资源预算 |
 
-高级权限和高消耗功能目前只接受提案。Agent 0.9.0 的 SSH 登录失败统计仅向已审核的官方系统性能诊断 0.2.0 开放。社区插件不能通过清单申请这项能力。详见[权限分级与接入流程](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-permissions.md)。
+**社区投稿仅接受 `system` 和 `network` 分类。** 高级权限和高消耗功能目前只接受提案。以下两项能力由平台限定到审核过的官方插件，社区插件不能通过修改清单或提高最低 Agent 版本来使用。
+
+- Agent 0.10.0 起，`benchmark` 分类仅用于[官方硬件测评 0.1.0](https://github.com/milo-dev-tools/featherprobe/tree/main/plugins/benchmark)。每次运行前，用户都要确认目标服务器、CPU 与内存测试时长和磁盘读写量。详见[运行预算与限制](CONTRIBUTING.md#官方硬件测评的适用范围)。
+- Agent 0.9.0 起，SSH 登录失败统计仅向官方系统性能诊断 0.2.0 开放。详见[权限分级与接入流程](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-permissions.md)。
 
 ## 创建第一个插件
 

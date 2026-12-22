@@ -27,7 +27,7 @@
 
 声明 `network.https` 或 `network.icmp` 时，还须在 `metadata.description` 写明外部访问目标和外发数据。请在 PR 中说明哪些字段会返回面板、哪些可以公开。日志和报告不得含密钥、令牌或原始认证日志。数据不可读时，报告应明确标记“未检查”并说明原因，避免误报为零次或安全。请提供相应的失败测试。
 
-当前通用执行器支持 `system` 和 `network`。地址空间上限为 40 MiB，Linux x86_64 和 aarch64 每份静态程序最多 4 MiB。插件不得自行提权、以 root 运行、访问 Docker 套接字、读取受保护日志或绕过沙箱。常驻服务、任意脚本或命令、系统配置修改和自行升级均超出投稿范围。
+社区投稿的 `manifest.category` 只接受 `system` 和 `network`。地址空间上限为 40 MiB，Linux x86_64 和 aarch64 每份静态程序最多 4 MiB。插件不得自行提权、以 root 运行、访问 Docker 套接字、读取受保护日志或绕过沙箱。常驻服务、任意脚本或命令、系统配置修改和自行升级均超出投稿范围。
 
 ## 哪些需求要先提案？
 
@@ -37,6 +37,16 @@
 - **高消耗**按资源用量单独评估。说明单次时长、CPU 线程数、内存峰值、临时文件大小与清理方式、上传和下载总字节上限，以及用户确认预算和取消任务的方式。即使无需特权，也不能在社区投稿中使用 `network.bulk`、`cpu.benchmark`、`disk.temporary` 或 `cost`。
 
 维护者确认提案后仍需实现并审核对应的执行策略。以 [Agent 0.9.0 的 SSH 登录失败统计](https://github.com/milo-dev-tools/featherprobe/blob/main/collectors/ssh-summary/README.md)为例，只有官方系统性能诊断 0.2.0 支持该操作。节点管理员独立安装并授权采集器，每次统计还需 TOTP 或 Telegram 确认，终端授权不能代替。统计结果仅原登录会话可短时查看，禁止导出或分享。社区插件不能调用该采集器。
+
+### 官方硬件测评的适用范围
+
+`benchmark` 是官方保留的目录名和分类。Agent 0.10.0 起，只有已签名的 `nodepulse-benchmark` 0.1.0 可使用[硬件测评执行器](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-standard.md#73-硬件测评逐次确认)。节点还须上报 `plugin_benchmark_v1`。以下预算可供撰写[高消耗提案](https://github.com/milo-dev-tools/featherprobe-plugins/issues/new?template=capability-review.yml)时参考。
+
+- **逐次确认**　服务器页显示节点、版本、所选项目和用量。确认在 60 秒内只能使用一次。切换节点或更改参数后须重新确认。禁止自动运行、自动重试和缓存复用。
+- **计算预算**　单线程、禁网，CPU 和内存测试每项 1–5 秒，默认各 2 秒。地址空间上限 32 MiB，总超时 60 秒，两次启动至少间隔 10 分钟。
+- **磁盘预算**　选中磁盘时写入 16–256 MiB，再读回同等容量。写入前须确认可用空间至少为写入量的两倍，默认写入 64 MiB 时需 128 MiB。Agent 在专用目录准备临时文件，写入前移除文件名，启动时清扫残留。未选磁盘时不创建测评文件。
+
+[投稿校验器](tools/validate.py)会拒绝保留名称、`benchmark` 分类、高消耗权限和顶层 `cost`。请在专项审核 Issue 中讨论这些需求。[审核进度接口](#跟踪审核进度)只查询源码 PR。
 
 ## 提交前检查
 
