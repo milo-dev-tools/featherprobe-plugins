@@ -142,6 +142,8 @@ class SubmitTests(unittest.TestCase):
         self.assertIn("官方保留", self.check())
         reserved = reserved.rename(self.root / "plugins/security")
         self.assertIn("官方保留", self.check())
+        reserved = reserved.rename(self.root / "plugins/benchmark")
+        self.assertIn("官方保留", self.check())
         reserved.rename(self.root / "plugins/other")
         self.assertIn("ID 与目录名不符", self.check())
 

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/plugin-v1.1"))
 import check  # Trusted v1.1 checker, loaded from the base commit in CI.
 
-RESERVED = {"agent", "media", "load", "trace", "backtrace", "docker", "security"}
+RESERVED = {"agent", "media", "load", "trace", "backtrace", "docker", "security", "benchmark"}
 REQUIRED = {"Cargo.toml", "Cargo.lock", "src/main.rs", "README.md",
             "plugin.draft.json", "report.example.json"}
 OPTIONAL = {".gitignore", "LICENSE", "LICENSE.md", "LICENSE.txt"}
