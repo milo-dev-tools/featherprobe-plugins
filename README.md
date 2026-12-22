@@ -36,6 +36,7 @@ python3 -m venv .venv
 | 仅离线检查数据，不运行插件 | [v1.1 校验器](docs/plugin-v1.1/check.py) 或 `tools/validate.py --plugin my-plugin` |
 | 检查 Linux 两种架构 | [本地编译说明](CONTRIBUTING.md#提交前检查) |
 | 查看自动检查结果 | 打开 PR 的 Checks 页签，查找 `Validate plugin` |
-| 查看上架进度 | 查看[审核进度](CONTRIBUTING.md#跟踪审核进度)、官方版本页和插件商店。自动检查通过后仍需人工审核与签名发布 |
+| 查询源码审核进度 | 使用社区仓库的 PR 编号请求 `GET https://console.featherprobe.com/api/submissions/{PR编号}`，详见[查询示例](CONTRIBUTING.md#跟踪审核进度) |
+| 查看是否上架 | 查看[官方发布页](https://github.com/milo-dev-tools/featherprobe/releases)和插件商店。通过源码审核后仍需构建、签名和上架 |
 
 当前社区入口接受单次运行并返回结构化 JSON 的通用插件。沿用已有协议中的 `nodepulse-` 前缀，以兼容现有 Agent。作者无需申请仓库写权限、Cloudflare 凭据或签名私钥。

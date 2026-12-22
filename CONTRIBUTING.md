@@ -85,10 +85,13 @@ git push -u origin plugin/my-plugin
 
 ## 跟踪审核进度
 
-在 GitHub 查看 PR 的自动检查。维护者同步投稿后，可将下方的 `123` 换成你的 PR 编号，查看最后一次同步的[审核进度](https://nodepulse-console.xiaoyez520.workers.dev/api/submissions/123)。
+官方审核服务位于 [console.featherprobe.com](https://console.featherprobe.com/)。作者无需登录或提供密钥。将下方的 `123` 换成你在本仓库提交的 PR 编号，即可查询维护者上次同步的审核进度。专项审核 Issue 没有 PR 审核记录。
 
 ```sh
-curl -fsS https://nodepulse-console.xiaoyez520.workers.dev/api/submissions/123
+curl -i -sS https://console.featherprobe.com/api/submissions/123
 ```
 
-`sha` 应与你当前的提交一致。若不一致，表示新提交还没有同步。`decision` 可能是 `pending`（待审核）、`blocked`（检查受阻）、`changes`（需修改）或 `approved`（已通过源码审核）。404 表示暂无记录。审核备注不公开。发布后可在官方 Releases 和商店查看对应版本，社区插件在线安装需 Agent 0.8.1 或更高版本。
+- **HTTP 200**　先核对 `sha` 是否与 PR 最新提交一致。若不一致，新提交尚未同步。`ci` 是同步时的自动检查结果，最新结果见 GitHub 的 Checks 页签。`decision` 可能是 `pending`（待审核）、`blocked`（检查受阻）、`changes`（需修改）或 `approved`（已通过源码审核）。
+- **HTTP 404**　返回“暂未同步该投稿”时，请核对 PR 编号并等待维护者同步。这个响应不代表审核被拒。
+
+审核备注不公开。发布后可在官方 Releases 和商店查看对应版本，社区插件在线安装需 Agent 0.8.1 或更高版本。
