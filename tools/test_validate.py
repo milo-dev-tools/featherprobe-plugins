@@ -74,6 +74,8 @@ class SubmitTests(unittest.TestCase):
         reserved = self.root / "plugins/docker"
         self.plugin.rename(reserved)
         self.assertIn("官方保留", self.check())
+        reserved = reserved.rename(self.root / "plugins/security")
+        self.assertIn("官方保留", self.check())
         reserved.rename(self.root / "plugins/other")
         self.assertIn("ID 与目录名不符", self.check())
 

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/plugin-v1.1"))
 import check  # Trusted v1.1 checker, loaded from the base commit in CI.
 
-RESERVED = {"agent", "media", "load", "trace", "backtrace", "docker"}
+RESERVED = {"agent", "media", "load", "trace", "backtrace", "docker", "security"}
 REQUIRED = {"Cargo.toml", "Cargo.lock", "src/main.rs", "README.md",
             "plugin.draft.json", "report.example.json"}
 OPTIONAL = {".gitignore", "LICENSE", "LICENSE.md", "LICENSE.txt"}
@@ -143,7 +143,7 @@ def validate_package(folder, slug, author, base):
     require(not {"patch", "replace", "workspace"} & cargo.keys() and not package.get("build"),
             "请使用独立 crate，移除自定义构建钩子和依赖覆盖")
     for target in [cargo, *cargo.get("target", {}).values()]:
-        for key in ("dependencies", "dev-dependencies", "build-dependencies"):
+        for key in ("dependencies", "dev-dependencies", "build-dependencies", "dev_dependencies", "build_dependencies"):
             for spec in target.get(key, {}).values():
                 require(isinstance(spec, str) or isinstance(spec, dict)
                         and not {"git", "path", "registry", "registry-index", "workspace"} & spec.keys(),

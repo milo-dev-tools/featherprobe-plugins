@@ -2,7 +2,7 @@
 
 ## 准备源码
 
-按[首页步骤](README.md#创建第一个插件)创建插件。每个 PR 只新增或更新一个 `plugins/<slug>/` 目录。示例目录 `my-plugin` 对应 ID 和 Cargo 包名 `nodepulse-my-plugin`。目录名最多 38 个字符，以小写字母开头，使用小写字母、数字和单个连字符，不能以连字符结尾。官方保留 `agent`、`media`、`load`、`trace`、`backtrace` 和 `docker`。
+按[首页步骤](README.md#创建第一个插件)创建插件。每个 PR 只新增或更新一个 `plugins/<slug>/` 目录。示例目录 `my-plugin` 对应 ID 和 Cargo 包名 `nodepulse-my-plugin`。目录名最多 38 个字符，以小写字母开头，使用小写字母、数字和单个连字符，不能以连字符结尾。官方保留 `agent`、`media`、`load`、`trace`、`backtrace`、`docker` 和 `security`。
 
 | 文件 | 需要填写的内容 |
 | --- | --- |
