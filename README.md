@@ -17,7 +17,7 @@
 **社区投稿仅接受 `system` 和 `network` 分类。** 高级权限和高消耗功能目前只接受提案。以下两项能力由平台限定到审核过的官方插件，社区插件不能通过修改清单或提高最低 Agent 版本来使用。
 
 - Agent 0.10.0 起，`benchmark` 分类仅用于[官方硬件测评 0.1.0](https://github.com/milo-dev-tools/featherprobe/tree/main/plugins/benchmark)。每次运行前，用户都要确认目标服务器、CPU 与内存测试时长和磁盘读写量。详见[运行预算与限制](CONTRIBUTING.md#官方硬件测评的适用范围)。
-- Agent 0.9.0 起，SSH 登录失败统计仅向官方系统性能诊断 0.2.0 开放。详见[权限分级与接入流程](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-permissions.md)。
+- Agent 0.11.0 起，官方系统性能诊断与安全巡检 0.2.0 可通过插件商店安装共享的 SSH 统计采集器。安装、卸载与每次统计都需单独验证。详见[权限分级与接入流程](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-permissions.md)。
 
 ## 创建第一个插件
 
@@ -36,7 +36,7 @@ python3 -m venv .venv
 | 你想做什么 | 对应入口 |
 | --- | --- |
 | 设计参数、报告或图表 | [清单草稿](template/plugin.draft.json) 和 [脱敏报告样本](template/report.example.json) |
-| 让用户设置消息通知、定时检测和告警阈值 | [沿用 v1.1 的状态视图和数值字段](CONTRIBUTING.md#接入插件通知)。面板功能尚未发布，无需新增清单字段或接入机器人 |
+| 让用户设置消息通知、定时检测和告警阈值 | [沿用 v1.1 的状态视图和数值字段](CONTRIBUTING.md#接入插件通知)。无需新增清单字段或接入机器人 |
 | 仅离线检查数据，不运行插件 | [v1.1 校验器](docs/plugin-v1.1/check.py) 或 `tools/validate.py --plugin my-plugin` |
 | 检查 Linux 两种架构 | [本地编译说明](CONTRIBUTING.md#提交前检查) |
 | 查看自动检查结果 | 打开 PR 的 Checks 页签，查找 `Validate plugin` |
