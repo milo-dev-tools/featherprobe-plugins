@@ -23,6 +23,8 @@ REQUIRED = {"Cargo.toml", "Cargo.lock", "src/main.rs", "README.md",
 OPTIONAL = {".gitignore", "LICENSE", "LICENSE.md", "LICENSE.txt"}
 LIMIT = 512 * 1024
 TARGETS = ("x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl")
+ORDINARY = {"network.https", "network.icmp", "system.read"}
+PROPOSAL = "https://github.com/milo-dev-tools/featherprobe-plugins/issues/new?template=capability-review.yml"
 require = check.require
 
 
@@ -121,9 +123,32 @@ def check_update(old, doc):
                 f"更新不能放宽 {name}")
 
 
+def check_submission_scope(doc):
+    """Explain community restrictions before generic v1.1 schema errors."""
+    if not isinstance(doc, dict):
+        return  # The schema below checks all types and required fields.
+    manifest = doc.get("manifest")
+    if not isinstance(manifest, dict):
+        return
+    flags = {"tier", "permission_tier", "permission_profile", "advanced", "high_cost", "capabilities", "optional"}
+    for part in (doc, manifest, doc.get("metadata")):
+        require(not isinstance(part, dict) or not flags.intersection(part),
+                "清单不能自行声明权限档位、节点能力或高消耗标记。请只在 manifest.permissions 声明具体权限。"
+                f"需要专项审核请提交提案 {PROPOSAL}")
+    permissions = manifest.get("permissions")
+    names = {p for p in permissions if isinstance(p, str)} if isinstance(permissions, list) else set()
+    require("cost" not in doc and manifest.get("category") != "benchmark"
+            and not names.intersection(check.BUDGETS),
+            f"高消耗测试尚未开放投稿。请先说明单次资源预算并提交提案 {PROPOSAL}")
+    require(names <= ORDINARY,
+            "社区 v1.1 只接受普通权限 system.read、network.https 或单独的 network.icmp。"
+            f"如需高级权限请先提交提案 {PROPOSAL}")
+
+
 def validate_package(folder, slug, author, base):
     validators = check.validators()
     doc = check.parse(check.read(folder / "plugin.draft.json", 32768))
+    check_submission_scope(doc)
     check.validate(validators["draft"], doc)
     check.check_descriptor(doc)
     m = doc["manifest"]
@@ -132,9 +157,8 @@ def validate_package(folder, slug, author, base):
     require(re.fullmatch(r"@[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", login)
             and (author is None or login == "@" + author),
             "请将 metadata.author 设为提交 PR 的 @GitHub用户名")
-    require(m["category"] in ("network", "system") and "cost" not in doc
-            and set(m["permissions"]) <= {"network.https", "network.icmp", "system.read"}
-            and m["limits"]["memory_mib"] <= 40, "超出通用执行器的权限或资源范围")
+    require(m["category"] in ("network", "system") and m["limits"]["memory_mib"] <= 40,
+            "仅支持 system 或 network，地址空间上限为 40 MiB")
     check.check_report(doc, folder / "report.example.json", check.parameters(m, {}), validators["report"])
     cargo = tomllib.loads((folder / "Cargo.toml").read_text(encoding="utf-8"))
     package = cargo.get("package")
@@ -162,7 +186,9 @@ def validate_package(folder, slug, author, base):
         if git("ls-tree", base, "--", previous):
             check_update(check.parse(git("show", f"{base}:{previous}")), doc)
     grants = ", ".join(m["permissions"]) or "无"
-    print(f'{m["id"]} v{m["version"]} · {login} · 权限 {grants}', flush=True)
+    print(f'{m["id"]} v{m["version"]} · {login} · 普通权限 · {grants}', flush=True)
+    if set(m["permissions"]) & {"network.https", "network.icmp"}:
+        print("请核对 metadata.description 中的访问目标和外发数据，并复核权限不足时的处理。", flush=True)
     print("资源限制", m["limits"], flush=True)
     return m["id"]
 

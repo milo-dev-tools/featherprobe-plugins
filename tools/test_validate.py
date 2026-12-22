@@ -49,6 +49,72 @@ class SubmitTests(unittest.TestCase):
         self.assertIn("system.read", self.check(head=sha, ok=True))
         self.check(head=sha, author="impostor")
 
+    def test_ordinary_permissions_and_example(self):
+        readme = (self.plugin / "README.md").read_text(encoding="utf-8")
+        for text in ("system.read", "/proc/loadavg", "unavailable", "capability-review.yml"):
+            self.assertIn(text, readme)
+        path = self.plugin / "plugin.draft.json"
+        draft = json.loads(path.read_bytes())
+        for permissions in ([], ["system.read"], ["network.https", "system.read"], ["network.icmp"]):
+            with self.subTest(permissions=permissions):
+                draft["manifest"].update(permissions=permissions, category="network")
+                draft["metadata"].update(min_agent_version="0.6.0", description="测试 example.invalid，目标可见出口 IP。")
+                path.write_text(json.dumps(draft))
+                result = self.check(ok=True)
+                self.assertIn("普通权限", result)
+                if any(p.startswith("network.") for p in permissions):
+                    self.assertIn("metadata.description", result)
+        draft["metadata"]["min_agent_version"] = "0.5.0"
+        path.write_text(json.dumps(draft))
+        self.assertIn("0.6.0", self.check())
+        draft["manifest"]["permissions"].append("system.read")
+        path.write_text(json.dumps(draft))
+        self.check()
+
+    def test_cannot_self_grant_or_request_private_operations(self):
+        path = self.plugin / "plugin.draft.json"
+        raw = path.read_bytes()
+        for section, key, value in [
+            (None, "permission_profile", {"tier": "advanced"}),
+            ("metadata", "tier", "advanced"),
+            ("manifest", "capabilities", ["plugin_ssh_summary_v1"]),
+            ("manifest", "permissions", ["ssh_summary"]),
+            ("manifest", "permissions", ["system.read", "docker.socket"]),
+            ("manifest", "permissions", ["root"]),
+        ]:
+            with self.subTest(section=section, key=key, value=value):
+                draft = json.loads(raw)
+                part = draft[section] if section else draft
+                part[key] = value
+                path.write_text(json.dumps(draft))
+                self.assertIn("capability-review.yml", self.check())
+        for invalid in (None, "system.read", [{}], [1], ["system.read", "system.read"]):
+            draft = json.loads(raw)
+            draft["manifest"]["permissions"] = invalid
+            path.write_text(json.dumps(draft))
+            self.check()
+
+    def test_resource_budgets_are_proposals_even_for_valid_v1_1_drafts(self):
+        path = self.plugin / "plugin.draft.json"
+        raw = path.read_bytes()
+        for permission, budget in (("network.bulk", "network_bytes"), ("cpu.benchmark", "cpu_threads"),
+                                   ("disk.temporary", "temporary_bytes")):
+            with self.subTest(permission=permission):
+                draft = json.loads(raw)
+                draft["manifest"].update(permissions=[permission], cache_ttl_sec=0)
+                draft["cost"] = {budget: 1}
+                path.write_text(json.dumps(draft))
+                self.command(sys.executable, "-I", "docs/plugin-v1.1/check.py", "--draft", str(path),
+                             "--report", str(self.plugin / "report.example.json"))
+                self.assertIn("高消耗", self.check())
+                del draft["cost"]
+                path.write_text(json.dumps(draft))
+                self.assertIn("高消耗", self.check())
+        draft = json.loads(raw)
+        draft["manifest"]["category"] = "benchmark"
+        path.write_text(json.dumps(draft))
+        self.assertIn("高消耗", self.check())
+
     def test_reject_outside_or_multiple(self):
         other = self.root / "tools/validate.py"
         other.write_text(other.read_text(encoding="utf-8") + "\n")

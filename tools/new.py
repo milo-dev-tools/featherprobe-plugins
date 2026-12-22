@@ -14,6 +14,10 @@ def create(slug, author):
     if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", author):
         raise ValueError("请填写 GitHub 用户名，不带 @")
     template = ROOT / "template"
+    # Keep generated instructions in sync with the example's permissions and limits.
+    _, _, readme = (template / "README.md").read_text(encoding="utf-8").partition("<!-- plugin-readme -->")
+    if not readme.strip():
+        raise ValueError("模板缺少插件说明")
     dest = ROOT / "plugins" / slug
     if dest.parent.is_symlink():
         raise ValueError("plugins 不能是符号链接")
@@ -31,7 +35,7 @@ def create(slug, author):
         path.write_text(data, encoding="utf-8")
     (dest / "README.md").write_text(
         f"# {slug}\n\n作者 @{author}\n\n"
-        "请说明作用、命令参数、数据来源、读写路径、外部请求目标、权限、资源限制和报告样例。\n",
+        + readme.lstrip().replace("(../CONTRIBUTING.md)", "(../../CONTRIBUTING.md)"),
         encoding="utf-8")
     print(f"已创建 plugins/{slug}/，请替换示例逻辑、说明和样本。")
 

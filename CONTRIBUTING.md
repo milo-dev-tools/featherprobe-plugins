@@ -17,13 +17,26 @@
 
 ## 声明最小权限
 
+**社区 v1.1 仅接受普通权限插件。** 在 `plugin.draft.json` 的 `manifest.permissions` 中只列实际使用的能力，无需权限时填 `[]`。权限档位由平台根据审核结果展示，不要新增档位或授权字段。
+
 | 权限 | 在 PR 中说明 |
 | --- | --- |
-| `system.read` | 读取哪些系统路径，会从中取出哪些字段 |
+| `system.read` | 沙箱可读的具体路径、读取的字段与脱敏方式 |
 | `network.https` | 请求哪些主机和路径，发送哪些字段，超时与请求次数上限 |
-| `network.icmp` | 目标、次数、超时和权限不足时的行为。仅限网络分类，需独立声明，协议要求 Agent 0.6.0 或更高版本 |
+| `network.icmp` | 非特权 IPv4 ping 的目标、次数、超时和权限不足时的行为。仅限 `network` 分类，需独立声明，协议要求 Agent 0.6.0 或更高版本 |
 
-当前通用执行器支持 `system` 和 `network`。请将地址空间限制在 40 MiB 以内。Linux x86_64 和 aarch64 每份静态程序最多 4 MiB。高开销测试、常驻服务、任意脚本或命令、系统配置修改和自行升级均超出此投稿范围。请在 PR 中列出所有外部访问和可识别机器或用户的信息。审阅者会对照源码核实声明。
+声明 `network.https` 或 `network.icmp` 时，还须在 `metadata.description` 写明外部访问目标和外发数据。请在 PR 中说明哪些字段会返回面板、哪些可以公开。日志和报告不得含密钥、令牌或原始认证日志。数据不可读时，报告应明确标记“未检查”并说明原因，避免误报为零次或安全。请提供相应的失败测试。
+
+当前通用执行器支持 `system` 和 `network`。地址空间上限为 40 MiB，Linux x86_64 和 aarch64 每份静态程序最多 4 MiB。插件不得自行提权、以 root 运行、访问 Docker 套接字、读取受保护日志或绕过沙箱。常驻服务、任意脚本或命令、系统配置修改和自行升级均超出投稿范围。
+
+## 哪些需求要先提案？
+
+以下需求请通过 [GitHub Issue 申请专项审核](https://github.com/milo-dev-tools/featherprobe-plugins/issues/new?template=capability-review.yml)。请只用虚构数据说明场景。当前社区尚未开放这些能力的代码投稿。若基础检测可独立运行，可先为普通权限部分提交 PR。
+
+- **高级权限**用于受保护数据或管理操作。说明为何普通权限不足、涉及哪些目标与操作、最少要返回哪些字段、如何脱敏，以及拒绝授权或节点不支持时如何处理。说明逐次确认、操作审计与敏感结果隔离方案。
+- **高消耗**按资源用量单独评估。说明单次时长、CPU 线程数、内存峰值、临时文件大小与清理方式、上传和下载总字节上限，以及用户确认预算和取消任务的方式。即使无需特权，也不能在社区投稿中使用 `network.bulk`、`cpu.benchmark`、`disk.temporary` 或 `cost`。
+
+维护者确认提案后仍需实现并审核对应的执行策略。以 [Agent 0.9.0 的 SSH 登录失败统计](https://github.com/milo-dev-tools/featherprobe/blob/main/collectors/ssh-summary/README.md)为例，只有官方系统性能诊断 0.2.0 支持该操作。节点管理员独立安装并授权采集器，每次统计还需 TOTP 或 Telegram 确认，终端授权不能代替。统计结果仅原登录会话可短时查看，禁止导出或分享。社区插件不能调用该采集器。
 
 ## 提交前检查
 
@@ -44,7 +57,9 @@ rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
   --report plugins/my-plugin/report.example.json
 ```
 
-测试和编译使用 `cargo test --locked` 与 `cargo build --release --locked`，缺失的依赖可能需要联网下载。自动检查使用 Rust 1.94.0 和 `rust-lld`。请确保依赖支持两个 musl 目标。实际报告行为、资源峰值、权限边界和对外请求由维护者继续核验。
+测试和编译使用 `cargo test --locked` 与 `cargo build --release --locked`，缺失的依赖可能需要联网下载。自动检查使用 Rust 1.94.0 和 `rust-lld`。请确保依赖支持两个 musl 目标。
+
+草稿校验器检查协议格式。投稿工具还会检查社区允许的权限、资源上限和升级限制。例如，含 `cost` 的草稿即使符合协议格式，也无法通过社区投稿检查。CI 执行测试和双架构构建后，维护者还需核对源码中的实际访问、资源峰值、失败行为与报告字段。
 
 ## 提交与更新
 

@@ -1,0 +1,50 @@
+name: 插件高级权限或高消耗提案
+description: 在开发前讨论普通沙箱无法覆盖的操作或资源预算
+title: "[插件提案] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请使用虚构示例。这里是公开讨论区，请勿粘贴真实日志、IP、主机名、凭据或用户数据。
+        社区 v1.1 目前只接收普通沙箱插件。提案用于评估需求，不能授予权限，也不会触发安装、构建或签名。
+        详见[权限规范](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-permissions.md)。
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 需要评估哪类功能？
+      multiple: true
+      options:
+        - 高级权限 · 读取受保护数据的摘要
+        - 高级权限 · 改变服务器状态
+        - 高消耗 · 跑分、测速或临时磁盘空间
+    validations:
+      required: true
+  - type: textarea
+    id: purpose
+    attributes:
+      label: 插件与使用场景
+      description: 写明插件名称、已有版本或源码链接、希望解决的问题，以及普通权限能独立完成哪些检测。
+      placeholder: 例如检查指定服务是否可用。普通权限只能观察进程，需要进一步确认服务状态。
+    validations:
+      required: true
+  - type: textarea
+    id: boundary
+    attributes:
+      label: 最小访问范围与数据流
+      description: 列出具体目标、固定操作、读取和返回的字段、外部访问及脱敏方式。说明哪些数据不能保存、导出或分享。请勿要求通用 root、任意命令或直接访问 Docker 套接字。
+    validations:
+      required: true
+  - type: textarea
+    id: budget
+    attributes:
+      label: 单次运行的资源上限
+      description: 给出最长耗时、峰值内存、最短调用间隔。涉及高消耗时，列出 CPU 并发线程数、上传与下载总字节数、临时磁盘字节数及清理方式中适用的项目。
+    validations:
+      required: true
+  - type: textarea
+    id: authorization
+    attributes:
+      label: 授权、风险和失败处理
+      description: 说明运行前用户需要确认什么，节点不支持、未授权、超时或取消时如何处理，如何验证结果。涉及高级权限时说明逐节点许可、每次二次验证、审计和撤销方式。涉及写操作时说明影响及恢复方案。
+    validations:
+      required: true

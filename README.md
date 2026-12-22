@@ -4,6 +4,18 @@
 
 [投稿指南](CONTRIBUTING.md) · [开发标准 v1.1](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-standard.md) · [Rust 示例](template/) · [查看投稿与检查结果](https://github.com/milo-dev-tools/featherprobe-plugins/pulls)
 
+## 我的插件可以直接投稿吗？
+
+社区 v1.1 只接收能在**普通权限**沙箱内完成的单次检测。先看需要访问哪些数据，再看会消耗多少资源。
+
+| 功能 | 提交方式 |
+| --- | --- |
+| 普通权限，如读取公开系统指标、检查 HTTPS 站点、非特权 IPv4 ping | 按[最小权限要求](CONTRIBUTING.md#声明最小权限)声明能力，提交源码 PR |
+| 高级权限，如汇总受保护日志、管理容器 | [提交专项审核提案](https://github.com/milo-dev-tools/featherprobe-plugins/issues/new?template=capability-review.yml)，说明具体操作、数据范围与风险 |
+| 高消耗，如 CPU 跑分、磁盘写入测试、大流量测速 | 即使无需提权，也请[先提案](https://github.com/milo-dev-tools/featherprobe-plugins/issues/new?template=capability-review.yml)说明单次资源预算 |
+
+高级权限和高消耗功能目前只接受提案。Agent 0.9.0 的 SSH 登录失败统计仅向已审核的官方系统性能诊断 0.2.0 开放。社区插件不能通过清单申请这项能力。详见[权限分级与接入流程](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-permissions.md)。
+
 ## 创建第一个插件
 
 先 Fork 并克隆本仓库，在项目根目录执行以下命令。需要 Python 3.10+ 和带 Cargo 的 Rust 工具链。将 `octocat` 换成自己实际提交 PR 的 GitHub 用户名，将 `my-plugin` 换成插件目录名。
