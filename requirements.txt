@@ -1,0 +1,2 @@
+-r docs/plugin-v1.1/requirements.txt
+tomli>=2.0.1,<3; python_version < "3.11"

@@ -1,0 +1,27 @@
+name: FeatherProbe template smoke test
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: Build fixture from template
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: 获取已合入的模板和工具
+        shell: bash
+        run: |
+          git init -q
+          git fetch --depth=1 --no-tags https://github.com/milo-dev-tools/featherprobe-plugins.git "$GITHUB_SHA"
+          git checkout --detach --quiet "$GITHUB_SHA"
+      - name: 创建临时投稿，检验两种架构的构建结果
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/validator"
+          py="$RUNNER_TEMP/validator/bin/python"
+          "$py" -I -m pip install --disable-pip-version-check -r requirements.txt
+          FP_TEST_DOCKER=1 "$py" -I tools/test_validate.py

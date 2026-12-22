@@ -1,0 +1,43 @@
+name: FeatherProbe plugin validation
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+# Public fetch only. The job never signs, publishes or persists artifacts.
+permissions: {}
+
+concurrency:
+  group: validation-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate plugin
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+    steps:
+      - name: 读取目标分支的校验程序和本次投稿
+        shell: bash
+        run: |
+          git init -q
+          git remote add origin https://github.com/milo-dev-tools/featherprobe-plugins.git
+          git fetch --no-tags origin "$BASE_SHA" "refs/pull/$PR_NUMBER/head:refs/remotes/origin/submitted"
+          test "$(git rev-parse refs/remotes/origin/submitted)" = "$HEAD_SHA"
+          git checkout --detach --quiet "$BASE_SHA"
+      - name: 校验目录、清单、权限与报告，运行测试并构建双架构
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/validator"
+          py="$RUNNER_TEMP/validator/bin/python"
+          "$py" -I -m pip install --disable-pip-version-check -r requirements.txt
+          # Cargo diagnostics may contain contributor-controlled workflow commands.
+          marker=$(openssl rand -hex 32)
+          echo "::stop-commands::$marker"
+          "$py" -I tools/validate.py --base "$BASE_SHA" --head "$HEAD_SHA" --author "$PR_AUTHOR" --test --build
+          echo "::$marker::"
