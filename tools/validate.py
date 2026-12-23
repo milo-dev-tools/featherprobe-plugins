@@ -16,11 +16,12 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "docs/plugin-v1.1"))
 import check  # Trusted v1.1 checker, loaded from the base commit in CI.
+from icon_svg import validate_icon
 
-RESERVED = {"agent", "media", "load", "trace", "backtrace", "docker", "security", "benchmark"}
+RESERVED = {"agent", "media", "load", "trace", "backtrace", "docker", "security", "benchmark", "ipquality"}
 REQUIRED = {"Cargo.toml", "Cargo.lock", "src/main.rs", "README.md",
             "plugin.draft.json", "report.example.json"}
-OPTIONAL = {".gitignore", "LICENSE", "LICENSE.md", "LICENSE.txt"}
+OPTIONAL = {".gitignore", "LICENSE", "LICENSE.md", "LICENSE.txt", "icon.svg"}
 LIMIT = 512 * 1024
 TARGETS = ("x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl")
 ORDINARY = {"network.https", "network.icmp", "system.read"}
@@ -100,6 +101,8 @@ def stage(files, dest):
         found.add(name)
         total += len(data)
         require(len(found) <= 100 and total <= 4 * 1024 * 1024, "插件源码超过 100 个文件或 4 MiB")
+        if name == "icon.svg":
+            validate_icon(data)
         require(b"\x00" not in data and data.decode("utf-8").strip(), "请移除二进制文件或空文件")
         path = dest / name
         path.parent.mkdir(exist_ok=True, parents=True)
@@ -187,6 +190,8 @@ def validate_package(folder, slug, author, base):
             check_update(check.parse(git("show", f"{base}:{previous}")), doc)
     grants = ", ".join(m["permissions"]) or "无"
     print(f'{m["id"]} v{m["version"]} · {login} · 普通权限 · {grants}', flush=True)
+    if (folder / "icon.svg").is_file():
+        print("icon.svg 已通过静态检查，请复核图案、来源与分发许可。", flush=True)
     if set(m["permissions"]) & {"network.https", "network.icmp"}:
         print("请核对 metadata.description 中的访问目标和外发数据，并复核权限不足时的处理。", flush=True)
     print("资源限制", m["limits"], flush=True)

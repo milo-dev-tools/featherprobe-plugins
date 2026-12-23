@@ -2,7 +2,7 @@
 
 ## 准备源码
 
-按[首页步骤](README.md#创建第一个插件)创建插件。每个 PR 只新增或更新一个 `plugins/<slug>/` 目录。示例目录 `my-plugin` 对应 ID 和 Cargo 包名 `nodepulse-my-plugin`。目录名最多 38 个字符，以小写字母开头，使用小写字母、数字和单个连字符，不能以连字符结尾。官方保留 `agent`、`media`、`load`、`trace`、`backtrace`、`docker`、`security` 和 `benchmark`。
+按[首页步骤](README.md#创建第一个插件)创建插件。每个 PR 只新增或更新一个 `plugins/<slug>/` 目录。示例目录 `my-plugin` 对应 ID 和 Cargo 包名 `nodepulse-my-plugin`。目录名最多 38 个字符，以小写字母开头，使用小写字母、数字和单个连字符，不能以连字符结尾。官方保留 `agent`、`media`、`load`、`trace`、`backtrace`、`docker`、`security`、`benchmark` 和 `ipquality`。
 
 | 文件 | 需要填写的内容 |
 | --- | --- |
@@ -12,8 +12,27 @@
 | `plugin.draft.json` | 按 [v1.1 标准](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-standard.md) 填写名称、描述、参数、权限、资源上限、行键和视图。将 `metadata.author` 设为提交者的 `@GitHub用户名`，大小写一致 |
 | `report.example.json` | 默认参数下的脱敏报告。UTF-8 单行 JSON，以一个 LF 结束。使用虚构样本，去除真实 IP、主机名和凭据 |
 | `README.md` | 说明功能、数据来源、参数、出站请求、权限、限制、报告样本与第三方依赖使用条件 |
+| `icon.svg`（可选） | 在插件目录根部提交[独立图标](#插件图标)，在 PR 说明图案来源与分发许可 |
 
 可附带 `.gitignore` 或 `LICENSE`、`LICENSE.md`、`LICENSE.txt`。源码和测试目录内仅收录 `.rs` 与 `.json` 文件，子目录和文件主名使用字母、数字、下划线或连字符。单文件上限 512 KiB，插件源码上限 4 MiB 和 100 个文件。PR 变更也限制 100 个文件。提交非空 UTF-8 普通文件。请移除可执行权限、符号链接、子模块、编译产物、发布描述、签名、密钥和个人配置，不要修改工作流或校验器。
+
+## 插件图标
+
+新插件默认使用内置图标。需要独立图案时，把自己的 SVG 保存为 `plugins/my-plugin/icon.svg`，与 `plugin.draft.json` 同级。可参考[静态图标示例](template/icon.svg)。建议采用清晰的圆形轮廓和高对比度图形，确认在 28 像素下仍容易辨认。
+
+草稿中的 `metadata.icon` 仍须填写一个内置图标名，供不支持独立图标或无法加载图标的面板使用。可选 `activity`、`network`、`globe`、`cpu`、`hard-drive`、`server`、`gauge`、`puzzle`。不要在草稿里添加图标路径、图片数据或网址。
+
+选择 `puzzle` 时，新版面板会根据分类自动匹配内置图标。例如网络插件显示地球，系统插件显示服务器。
+
+| 项目 | [校验器](docs/plugin-v1.1/icon_svg.py)接受的内容 |
+| --- | --- |
+| 文件与画布 | 最多 16 KiB，UTF-8 的 ASCII 子集。根元素使用 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`。宽高可以同时省略，或使用相同的 1 至 1024 的整数 |
+| 元素 | `g`、`path`、`circle`、`ellipse`、`rect`、`line`、`polyline`、`polygon`。至少一个图形，计入根元素后最多 128 个元素、8 层嵌套 |
+| 图形和颜色 | 坐标使用无单位的十进制数，绝对值不超过 4096。填色和描边使用 `#RGB`、`#RRGGBB` 或 `none`。可用 `fill-rule`、`stroke-width`（0–64）、`stroke-linecap`、`stroke-linejoin`、`opacity`、`fill-opacity`、`stroke-opacity` |
+
+导出后请移除 XML 声明、注释、实体、编辑器元数据、文字、脚本、事件属性、样式表、动画、变换、引用、外链和嵌入图片。图标用基础形状和纯色绘制。通过 `.venv/bin/python -I tools/validate.py --plugin my-plugin` 同时检查图标和插件。只运行 `check.py` 检查草稿时不会检查图标。
+
+维护者会审核图案和分发许可。审核通过后，发布工具会单独签名图标，由面板托管。Agent 无需下载图标。更新或删除已发布的图标时，按[插件更新流程](#提交与更新)递增版本并提交审核。
 
 ## 声明最小权限
 
@@ -28,6 +47,12 @@
 声明 `network.https` 或 `network.icmp` 时，还须在 `metadata.description` 写明外部访问目标和外发数据。请在 PR 中说明哪些字段会返回面板、哪些可以公开。日志和报告不得含密钥、令牌或原始认证日志。数据不可读时，报告应明确标记“未检查”并说明原因，避免误报为零次或安全。请提供相应的失败测试。
 
 社区投稿的 `manifest.category` 只接受 `system` 和 `network`。地址空间上限为 40 MiB，Linux x86_64 和 aarch64 每份静态程序最多 4 MiB。插件不得自行提权、以 root 运行、访问 Docker 套接字、读取受保护日志或绕过沙箱。常驻服务、任意脚本或命令、系统配置修改和自行升级均超出投稿范围。
+
+## 报告展示
+
+按 [v1.1 视图约定](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-standard.md#52-v11-声明式视图)填写易读的字段标签和单位。报告保留原始枚举值，面板将 `ok`、`notice`、`risk`、`unavailable` 分别显示为「正常」「需要关注」「高风险」「暂无数据」。没有对应文案的合法状态按纯文本显示。告警仍按签名视图和用户规则判断。
+
+面板仅在复合行键中隐藏恒为 0 的占位 `rank`，保留独立行键、实际排名和零值读数。请完整返回行键，并说明触发提醒的原因。分享时文本可能被隐藏，建议将可公开的状态和读数放在独立的枚举列和数值列。
 
 ## 接入插件通知
 

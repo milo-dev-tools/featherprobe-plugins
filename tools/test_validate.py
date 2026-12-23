@@ -9,6 +9,59 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs/plugin-v1.1"))
+from icon_svg import MAX_ICON_BYTES, validate_icon
+
+
+class IconTests(unittest.TestCase):
+    header = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+    shape = b'<circle cx="32" cy="32" r="31" fill="#fF0"/>'
+
+    def wrap(self, children):
+        return self.header + children + b"</svg>"
+
+    def test_exact_bytes_for_signing(self):
+        data = (ROOT / "template/icon.svg").read_bytes()
+        self.assertEqual(validate_icon(data), data)
+        shapes = self.wrap(self.shape + b"""
+          <g stroke="#345678" fill="none" opacity="0.85" stroke-linejoin="round">
+            <rect x="14" y="19" width="16" height="4" rx="1"/>
+            <line x1="4" x2="60" y1="50" y2="48"/>
+            <ellipse cx="18" cy="24" rx="16" ry="11"/>
+            <polygon points="1 2 3 4 5 6"/>
+            <polyline points="0,0 32,32 10,20"/>
+            <path d="M18 12l8-2Q30 3 34 16Z"/>
+          </g>""")
+        self.assertEqual(validate_icon(shapes), shapes)
+        padded = shapes.ljust(MAX_ICON_BYTES, b" ")
+        self.assertEqual(validate_icon(padded), padded)
+        with self.assertRaises(ValueError):
+            validate_icon(padded + b" ")
+
+    def test_only_static_local_shapes(self):
+        for fragment in (
+            b"<script/>", b"<foreignObject/>", b"<style/>", b"<animate/>", b"<text>Title</text>",
+            b'<image href="https://example.invalid/"/>', b'<use href="#shape"/>',
+            b'<path d="M1 1h4" onload="x"/>', b'<g xmlns="urn:test"/>', b'<g xmlns:x="urn:x"/>',
+            b'<g fill="url(#a)"/>', b'<g stroke="&#35;fff"/>', b'<g style="fill:red"/>',
+            b'<g fill="#fff" fill="#abc"/>', b'<g opacity="2"/>', b'<g opacity="NaN"/>',
+            b'<?xml-stylesheet href="test.css"?>', b"<!-- note -->", b"<![CDATA[x]]>", b"txt",
+            b'<path d="M1 1L3"/>', b'<path d="M1 1X3 3"/>', b'<path d="M1 2A1 1 0 3 4 8 8"/>',
+            b'<path d="M1 1L5000 1"/>', b'<rect width="-2" height="4"/>', b'<polygon points="1 2 3"/>',
+            b'<circle r="12"><line/></circle>', b"<svg/>", b"<g>", self.shape * 127,
+            b"<g>" * 7 + self.shape + b"</g>" * 7,
+        ):
+            with self.subTest(fragment=fragment[:40]), self.assertRaisesRegex(ValueError, "icon.svg"):
+                validate_icon(self.wrap(self.shape + fragment))
+
+    def test_envelope(self):
+        valid = self.wrap(self.shape)
+        for data in (b"", self.wrap(b""), valid + valid, b"<!DOCTYPE svg>" + valid,
+                     valid.replace(b"0 0 64 64", b"0 0 64 42"), valid.replace(b"xmlns", b"x"),
+                     valid.replace(b"<svg ", b'<svg width="64" height="1024" '),
+                     valid.decode().encode("utf-16-le"), b"\xef\xbb\xbf" + valid):
+            with self.subTest(data=data[:40]), self.assertRaisesRegex(ValueError, "icon.svg"):
+                validate_icon(data)
 
 
 class SubmitTests(unittest.TestCase):
@@ -48,6 +101,28 @@ class SubmitTests(unittest.TestCase):
         (self.plugin / "plugin.draft.json").write_text("bad")
         self.assertIn("system.read", self.check(head=sha, ok=True))
         self.check(head=sha, author="impostor")
+
+    def test_optional_icon_in_local_and_pr_checks(self):
+        path = self.plugin / "icon.svg"
+        local = (sys.executable, "-I", "tools/validate.py", "--plugin", "sample")
+        self.assertFalse(path.exists())
+        self.assertNotIn("icon.svg", self.command(*local))
+        shutil.copyfile(ROOT / "template/icon.svg", path)
+        self.assertIn("icon.svg", self.command(*local))
+        draft = self.plugin / "plugin.draft.json"
+        original = draft.read_bytes()
+        external = json.loads(original)
+        external["metadata"]["icon"] = "https://example.invalid/icon.svg"
+        draft.write_text(json.dumps(external))
+        self.assertIn("icon", self.command(*local, ok=False))
+        draft.write_bytes(original)
+        sha = self.snapshot(self.base)
+        path.write_text("<svg/>")
+        self.assertIn("icon.svg", self.check(head=sha, ok=True))
+        self.assertIn("icon.svg", self.command(*local, ok=False))
+        self.assertIn("icon.svg", self.check())
+        path.rename(self.plugin / "src" / "icon.svg")
+        self.check()
 
     def test_ordinary_permissions_and_example(self):
         readme = (self.plugin / "README.md").read_text(encoding="utf-8")
@@ -144,6 +219,8 @@ class SubmitTests(unittest.TestCase):
         self.assertIn("官方保留", self.check())
         reserved = reserved.rename(self.root / "plugins/benchmark")
         self.assertIn("官方保留", self.check())
+        reserved = reserved.rename(self.root / "plugins/ipquality")
+        self.assertIn("官方保留", self.check())
         reserved.rename(self.root / "plugins/other")
         self.assertIn("ID 与目录名不符", self.check())
 
@@ -178,7 +255,9 @@ class SubmitTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("FP_TEST_DOCKER") == "1", "Set FP_TEST_DOCKER=1 for isolated Linux builds")
     def test_isolated_build(self):
         out = self.root / "output"
+        shutil.copyfile(ROOT / "template/icon.svg", self.plugin / "icon.svg")
         report = self.check("--test", "--build", "--output", str(out), ok=True)
+        self.assertIn("icon.svg", report)
         print(report)
         names = {"nodepulse-sample-linux-x86_64": 62, "nodepulse-sample-linux-aarch64": 183}
         self.assertEqual(set(p.name for p in out.iterdir()), names.keys())

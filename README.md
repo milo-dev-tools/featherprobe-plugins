@@ -36,6 +36,7 @@ python3 -m venv .venv
 | 你想做什么 | 对应入口 |
 | --- | --- |
 | 设计参数、报告或图表 | [清单草稿](template/plugin.draft.json) 和 [脱敏报告样本](template/report.example.json) |
+| 为插件设计独立图标 | 参照 [SVG 示例](template/icon.svg) 和 [图标规范](CONTRIBUTING.md#插件图标)，将可选的 `icon.svg` 放到插件目录 |
 | 让用户设置消息通知、定时检测和告警阈值 | [沿用 v1.1 的状态视图和数值字段](CONTRIBUTING.md#接入插件通知)。无需新增清单字段或接入机器人 |
 | 仅离线检查数据，不运行插件 | [v1.1 校验器](docs/plugin-v1.1/check.py) 或 `tools/validate.py --plugin my-plugin` |
 | 检查 Linux 两种架构 | [本地编译说明](CONTRIBUTING.md#提交前检查) |

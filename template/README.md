@@ -1,6 +1,6 @@
 # v1.1 Rust 教学模板
 
-在仓库根目录使用 [tools/new.py](../tools/new.py) 创建插件。模板的 `nodepulse-load` 为官方保留 ID，生成器会替换为你选择的 ID。以下内容也会写入新插件的 README，请按实际行为修改。
+在仓库根目录使用 [tools/new.py](../tools/new.py) 创建插件。模板的 `nodepulse-load` 为官方保留 ID，生成器会替换为你选择的 ID。[图标示例](icon.svg)仅供参考，生成器不会自动复制。如需自定义，请按[图标规范](../CONTRIBUTING.md#插件图标)添加自己的 `icon.svg`。以下内容也会写入新插件的 README，请按实际行为修改。
 
 <!-- plugin-readme -->
 ## 系统负载快照
