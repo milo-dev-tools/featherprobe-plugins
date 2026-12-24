@@ -259,7 +259,7 @@ class SubmitTests(unittest.TestCase):
         report = self.check("--test", "--build", "--output", str(out), ok=True)
         self.assertIn("icon.svg", report)
         print(report)
-        names = {"nodepulse-sample-linux-x86_64": 62, "nodepulse-sample-linux-aarch64": 183}
+        names = {"featherprobe-sample-linux-x86_64": 62, "featherprobe-sample-linux-aarch64": 183}
         self.assertEqual(set(p.name for p in out.iterdir()), names.keys())
         for name, cpu in names.items():
             artifact = out / name

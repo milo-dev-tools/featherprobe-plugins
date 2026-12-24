@@ -44,4 +44,4 @@ python3 -m venv .venv
 | 查询源码审核进度 | 使用社区仓库的 PR 编号请求 `GET https://console.featherprobe.com/api/submissions/{PR编号}`，详见[查询示例](CONTRIBUTING.md#跟踪审核进度) |
 | 查看是否上架 | 查看[官方发布页](https://github.com/milo-dev-tools/featherprobe/releases)和插件商店。通过源码审核后仍需构建、签名和上架 |
 
-当前社区入口接受单次运行并返回结构化 JSON 的通用插件。沿用已有协议中的 `nodepulse-` 前缀，以兼容现有 Agent。作者无需申请仓库写权限、Cloudflare 凭据或签名私钥。
+当前社区入口接受单次运行并返回结构化 JSON 的通用插件。沿用已有协议中的 `featherprobe-` 前缀，以兼容现有 Agent。作者无需申请仓库写权限、Cloudflare 凭据或签名私钥。

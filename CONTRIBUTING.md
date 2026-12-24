@@ -2,7 +2,7 @@
 
 ## 准备源码
 
-按[首页步骤](README.md#创建第一个插件)创建插件。每个 PR 只新增或更新一个 `plugins/<slug>/` 目录。示例目录 `my-plugin` 对应 ID 和 Cargo 包名 `nodepulse-my-plugin`。目录名最多 38 个字符，以小写字母开头，使用小写字母、数字和单个连字符，不能以连字符结尾。官方保留 `agent`、`media`、`load`、`trace`、`backtrace`、`docker`、`security`、`benchmark` 和 `ipquality`。
+按[首页步骤](README.md#创建第一个插件)创建插件。每个 PR 只新增或更新一个 `plugins/<slug>/` 目录。示例目录 `my-plugin` 对应 ID 和 Cargo 包名 `featherprobe-my-plugin`。目录名最多 38 个字符，以小写字母开头，使用小写字母、数字和单个连字符，不能以连字符结尾。官方保留 `agent`、`media`、`load`、`trace`、`backtrace`、`docker`、`security`、`benchmark` 和 `ipquality`。
 
 | 文件 | 需要填写的内容 |
 | --- | --- |
@@ -86,7 +86,7 @@
 
 ### 官方硬件测评的适用范围
 
-`benchmark` 是官方保留的目录名和分类。Agent 0.10.0 起，只有已签名的 `nodepulse-benchmark` 0.1.0 可使用[硬件测评执行器](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-standard.md#73-硬件测评逐次确认)。节点还须上报 `plugin_benchmark_v1`。以下预算可供撰写[高消耗提案](https://github.com/milo-dev-tools/featherprobe-plugins/issues/new?template=capability-review.yml)时参考。
+`benchmark` 是官方保留的目录名和分类。Agent 0.10.0 起，只有已签名的 `featherprobe-benchmark` 0.1.0 可使用[硬件测评执行器](https://github.com/milo-dev-tools/featherprobe/blob/main/docs/plugin-standard.md#73-硬件测评逐次确认)。节点还须上报 `plugin_benchmark_v1`。以下预算可供撰写[高消耗提案](https://github.com/milo-dev-tools/featherprobe-plugins/issues/new?template=capability-review.yml)时参考。
 
 - **逐次确认**　服务器页显示节点、版本、所选项目和用量。确认在 60 秒内只能使用一次。切换节点或更改参数后须重新确认。禁止自动运行、自动重试和缓存复用。
 - **计算预算**　单线程、禁网，CPU 和内存测试每项 1–5 秒，默认各 2 秒。地址空间上限 32 MiB，总超时 60 秒，两次启动至少间隔 10 分钟。
@@ -122,7 +122,7 @@ rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
 ```sh
 git add plugins/my-plugin
 git diff --cached --stat
-git commit -m "Add nodepulse-my-plugin v0.1.0"
+git commit -m "Add featherprobe-my-plugin v0.1.0"
 git push -u origin plugin/my-plugin
 ```
 

@@ -26,7 +26,7 @@ def create(slug, author):
                  "plugin.draft.json", "report.example.json"):
         path = dest / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        data = (template / name).read_text(encoding="utf-8").replace("nodepulse-load", "nodepulse-" + slug)
+        data = (template / name).read_text(encoding="utf-8").replace("featherprobe-load", "featherprobe-" + slug)
         if name == "plugin.draft.json":
             doc = json.loads(data)
             doc["metadata"]["author"] = "@" + author

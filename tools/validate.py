@@ -155,7 +155,7 @@ def validate_package(folder, slug, author, base):
     check.validate(validators["draft"], doc)
     check.check_descriptor(doc)
     m = doc["manifest"]
-    require(m["id"] == "nodepulse-" + slug, "插件 ID 与目录名不符")
+    require(m["id"] == "featherprobe-" + slug, "插件 ID 与目录名不符")
     login = doc["metadata"]["author"]
     require(re.fullmatch(r"@[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?", login)
             and (author is None or login == "@" + author),

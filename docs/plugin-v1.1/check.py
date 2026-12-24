@@ -1,4 +1,4 @@
-"""Offline reference checks for NodePulse plugin authors. Never executes a plugin."""
+"""Offline reference checks for FeatherProbe plugin authors. Never executes a plugin."""
 import argparse
 import hashlib
 import json
@@ -200,7 +200,7 @@ def verify_release(path, raw, manifest, public_key):
     """Return the exact verified bytes so publishers don't re-open mutable inputs."""
     key = Ed25519PublicKey.from_public_bytes(hex_file(public_key, 64))
     signature = hex_file(path.with_name(path.name + '.sig'), 128)
-    key.verify(signature, b'nodepulse-plugin-v1.1\n' + raw)
+    key.verify(signature, b'featherprobe-plugin-v1.1\n' + raw)
     verified = {}
     for platform, item in manifest['artifacts'].items():
         binary = path.parent / 'dist' / f"{manifest['id']}-{platform}"
@@ -208,7 +208,7 @@ def verify_release(path, raw, manifest, public_key):
         digest = hashlib.sha256(payload).hexdigest()
         require(len(payload) == item['bytes'] and digest == item['sha256'], f'{platform} 长度或摘要不匹配')
         if platform.startswith('linux-') or 'signature' in item:
-            lines = ['nodepulse-release-v1', manifest['id'], manifest['version'],
+            lines = ['featherprobe-release-v1', manifest['id'], manifest['version'],
                      str(manifest['schema_version']), platform, str(len(payload)), digest, '']
             key.verify(bytes.fromhex(item['signature']), '\n'.join(lines).encode())
         verified[platform] = payload
